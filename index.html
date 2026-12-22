@@ -10,7 +10,7 @@
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-CQn35KM7JpDpqcOgFHxeEUgh6wD91uFFNruxMEWI39M=' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'none'; script-src 'sha256-4oZVADeiERoY4xr0uoVlqmdT2Y+7vYcibp0aLILEJzo=' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>Winter preview</title>
     <link rel="icon" href="data:," />
@@ -20,134 +20,100 @@
       }
       body {
         margin: 0;
-        background: #081a2c;
-        color: #fff7df;
+        background: var(--winter-cream);
+        color: #372920;
         font:
           16px/1.4 system-ui,
           sans-serif;
       }
+
       main {
         min-height: 100vh;
-        min-height: 100svh;
+        min-height: 100dvh;
         display: grid;
         place-items: center;
-        position: relative;
-        isolation: isolate;
-        overflow: hidden;
-        background: radial-gradient(
-          ellipse at 48% 124%,
-          #b5ddd8 0%,
-          #317884 32%,
-          #10394e 55%,
-          #081b30 85%
-        );
+        padding: 20px;
       }
-      .sky,
-      .hills {
-        position: absolute;
-        width: 100%;
-        z-index: -1;
-        pointer-events: none;
-      }
-      .sky {
-        height: 100%;
-        top: 0;
-      }
-      .hills {
-        width: max(100%, 730px);
-        bottom: 0;
-        height: 38%;
-        max-height: 38vw;
-        min-height: 155px;
-      }
+
       form {
-        text-align: center;
-        width: min(395px, calc(100vw - 36px));
-        padding: 24px 0;
-        transform: translateY(-4vh);
+        position: relative;
+        width: min(100%, 380px);
       }
-      h1 {
-        font:
-          normal clamp(38px, 8.5vw, 56px)/1.08 Georgia,
-          'Times New Roman',
-          serif;
-        letter-spacing: -0.05em;
-        margin: 17px 0 30px;
-      }
-      .star {
-        display: block;
-        margin: auto;
-        color: #ffdc94;
-        filter: drop-shadow(0 0 13px #ffca6880);
-      }
+
       .field {
-        display: flex;
-        gap: 8px;
-        padding: 6px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px;
+        padding: 5px;
+        background: #fff;
+        border: 1px solid #d7c7b7;
         border-radius: 16px;
-        background: #092239db;
-        border: 1px solid #badfda80;
-        box-shadow: 0 9px 25px #00122d24;
+        box-shadow: 0 3px 10px #632a0909;
       }
+
       .field:focus-within {
-        border-color: #ffdc94;
+        border-color: #d84814;
+        box-shadow: 0 0 0 3px #ef481c20;
       }
+
       input,
       button {
         font: inherit;
         border: 0;
-        border-radius: 10px;
+        border-radius: 11px;
       }
+
       input {
-        flex: 1;
         min-width: 0;
-        padding: 10px 4px 10px 12px;
-        color: #fff;
+        padding: 10px 6px 10px 13px;
+        color: inherit;
         background: transparent;
         outline: 0;
       }
+
       input::placeholder {
-        color: #cad9df;
+        color: #796e64;
       }
+
       button {
-        min-height: 46px;
+        min-height: 44px;
         padding: 0 19px;
         font-weight: 600;
-        background: #ffdf9f;
-        color: #15253b;
+        background: #c33d10;
+        color: #fff;
         cursor: pointer;
       }
+
       button:hover {
-        background: #fff0cb;
+        background: #ae3109;
       }
+
       button:focus-visible {
-        outline: 2px solid white;
+        outline: 2px solid #872909;
         outline-offset: 2px;
       }
+
       button:disabled {
         cursor: wait;
         opacity: 0.8;
       }
-      p {
+
+      #message,
+      noscript {
+        position: absolute;
+        inset: 100% 0 auto;
+        text-align: center;
         font-size: 14px;
-        min-height: 1.5em;
         margin: 13px 0 0;
-      }
-      @media (max-height: 520px) {
-        .star {
-          height: 34px;
-        }
-        h1 {
-          margin: 8px 0 18px;
-          font-size: 38px;
-        }
-        .hills {
-          min-height: 92px;
-          height: 28%;
-        }
+        color: #99330f;
       }
     </style>
-  <style>#preloader:not([hidden]) {
+  <style>:root {
+  --winter-cream: #fffaf1;
+}
+
+#preloader:not([hidden]) {
   position: fixed;
   inset: 0;
   display: grid;
@@ -155,7 +121,7 @@
   justify-items: center;
   gap: clamp(14px, 2.4vmin, 22px);
   color: #ef481c;
-  background: #fffaf1;
+  background: var(--winter-cream);
   font:
     600 clamp(17px, 2.4vmin, 20px)/1.2 system-ui,
     sans-serif;
@@ -238,134 +204,7 @@ body:not([data-ready]) .dialkit-root {
 </style></head>
   <body>
     <main>
-      <svg class="sky" aria-hidden="true">
-        <defs>
-          <pattern
-            id="sky"
-            width="471"
-            height="337"
-            patternUnits="userSpaceOnUse"
-            fill="#d6eff5"
-          >
-            <circle cx="76" cy="94" r="1.5" />
-            <circle cx="142" cy="51" r="1" />
-            <circle cx="262" cy="121" r="1" />
-            <circle cx="337" cy="170" r="1.4" />
-            <circle cx="12" cy="198" r="1.4" />
-            <circle cx="207" cy="254" r="1.6" />
-            <circle cx="419" cy="18" r="1.4" />
-            <circle cx="28" cy="314" r="1.2" />
-            <circle cx="382" cy="269" r="1" />
-            <path
-              d="M405 80q1 6 5 7-4 1-5 7-1-6-5-7 4-1 5-7M96 245q1 4 4 5-3 1-4 5-1-4-4-5 3-1 4-5"
-            />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#sky)" opacity=".55" />
-      </svg>
-      <svg
-        aria-hidden="true"
-        class="hills"
-        viewBox="0 0 1440 350"
-        preserveAspectRatio="none"
-      >
-        <defs>
-          <path
-            id="fir"
-            d="M0 0L-13 43l8-4-17 35 10-4-18 31 16-6-24 36 35-6v17h6v-17l35 6-23-36 15 6-18-31 10 4-17-35 8 4Z"
-          />
-          <g id="cluster">
-            <use href="#fir" transform="translate(0 47) scale(.44)" />
-            <use href="#fir" transform="translate(34) scale(.83)" />
-            <use href="#fir" transform="translate(89 35) scale(.59)" />
-            <use href="#fir" transform="translate(133 18) scale(.7)" />
-          </g>
-          <radialGradient id="lamp">
-            <stop stop-color="#ffd78d" stop-opacity=".54" />
-            <stop offset="1" stop-color="#ffad45" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <path
-          fill="#387084"
-          d="M0 0Q170 43 360 156L493 69Q508 54 522 64L714 192 896 89Q904 84 919 92L1048 151Q1226 58 1440 20V350H0Z"
-        />
-        <path
-          fill="#6296a3"
-          d="M0 0Q175 42 360 156L493 69Q508 54 522 64L599 115 532 90 510 104 498 87 350 182 0 66ZM787 151L896 89Q904 84 919 92L987 125 932 108 922 117 901 104Z"
-        />
-        <path
-          fill="#22526b"
-          d="M0 104Q150 66 416 182T850 204Q1103 104 1440 76V350H0Z"
-        />
-        <g fill="#163c50">
-          <use href="#cluster" transform="translate(360 118) scale(.86)" />
-          <use href="#cluster" transform="translate(474 155) scale(.6)" />
-          <use href="#cluster" transform="translate(553 172) scale(.7)" />
-          <use href="#cluster" transform="translate(817 165) scale(.47)" />
-          <use href="#cluster" transform="translate(1009 105) scale(.86)" />
-          <use href="#cluster" transform="translate(1124 110)" />
-        </g>
-        <path
-          fill="#9dc6d2"
-          d="M0 83Q219 118 460 209T798 226Q1069 119 1440 136V350H0Z"
-        />
-        <g transform="translate(902 121)">
-          <path fill="#244052" d="M12 63V27H27V43L40 21H86L122 68V99H12Z" />
-          <path fill="#583b37" d="M0 66L38 20 75 66V99H0Z" />
-          <path fill="#091f33" d="M38 17H91L134 70H80Z" />
-          <path
-            fill="#e4f3ee"
-            d="M-9 64L31 16Q36 11 44 11H92L138 69H78L37 25-4 73Z"
-          />
-          <path
-            fill="#ffcd74"
-            d="M12 70h9v16h-9zm13 0h9v16h-9zm23 0h14v24H48zm-14-22h8v11h-8zM89 75h10v12H89zm15 0h10v12h-10z"
-          />
-          <circle fill="url(#lamp)" cx="37" cy="81" r="68" />
-          <path
-            d="M140 89Q50 97-22 101"
-            stroke="#d9e8e6"
-            stroke-width="9"
-            fill="none"
-          />
-        </g>
-        <path fill="#6999b0" d="M0 200Q217 160 651 250T1440 150V350H0Z" />
-        <g fill="#0d2c42">
-          <use href="#cluster" transform="translate(40 18) scale(1.84)" />
-          <use href="#cluster" transform="translate(288 149) scale(1.03)" />
-          <use href="#cluster" transform="translate(1060 138)" />
-          <use href="#cluster" transform="translate(1212 38) scale(1.79)" />
-        </g>
-        <path
-          fill="#123750"
-          d="M0 156Q137 154 465 256T1040 246Q1197 178 1440 166V350H0Z"
-        />
-        <path
-          fill="#0a2239"
-          d="M0 214Q223 231 417 304T1060 291Q1271 213 1440 209V350H0Z"
-        />
-        <g fill="#071a2c">
-          <use href="#fir" transform="translate(64 10) scale(2.4)" />
-          <use href="#fir" transform="translate(173 145) scale(1.2)" />
-          <use href="#fir" transform="translate(218 183) scale(1.04)" />
-          <use href="#fir" transform="translate(1318 95) scale(1.74)" />
-          <use href="#fir" transform="translate(1431 0) scale(2.2)" />
-        </g>
-      </svg>
       <form>
-        <svg
-          class="star"
-          width="70"
-          height="64"
-          viewBox="0 0 70 64"
-          aria-hidden="true"
-          fill="currentColor"
-        >
-          <path
-            d="M35 0Q36 30 59 32 36 34 35 64 34 34 11 32 34 30 35 0M9 9Q10 16 16 17 10 18 9 25 8 18 2 17 8 16 9 9M59 36Q60 46 68 47 60 48 59 58 58 48 50 47 58 46 59 36"
-          />
-        </svg>
-        <h1>Winter preview</h1>
         <div class="field">
           <input
             type="password"
@@ -374,7 +213,7 @@ body:not([data-ready]) .dialkit-root {
             aria-label="Team password"
             autocomplete="off"
             aria-describedby="message"
-            placeholder="Team password"
+            placeholder="Password"
           />
           <button type="submit" disabled>Unlock</button>
         </div>
@@ -382,7 +221,7 @@ body:not([data-ready]) .dialkit-root {
         <noscript>Enable JavaScript to open the preview.</noscript>
       </form>
     </main>
-    <div hidden
+    <snow-progress hidden
       id="preloader"
       role="progressbar"
       aria-label="Loading winter scene"
@@ -424,24 +263,116 @@ body:not([data-ready]) .dialkit-root {
         </g>
       </svg>
       <span>0%</span>
-    </div><script>const form = document.querySelector('form');
+    </snow-progress><script>// The public page starts this counter before the encrypted viewer is available.
+// A burst of network progress can raise the target, but never skip a painted value.
+customElements.define(
+  'snow-progress',
+  class extends HTMLElement {
+    connectedCallback() {
+      if (!this.hidden) this.begin();
+    }
+
+    disconnectedCallback() {
+      this.stop();
+    }
+
+    begin() {
+      this.stop();
+      this.label = this.querySelector('span');
+      this.target = 0;
+      this.paint(0);
+      this.instant =
+        matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        new URLSearchParams(location.search).has('time');
+      this.nextTick = null;
+    }
+
+    stop() {
+      cancelAnimationFrame(this.frame);
+      this.frame = null;
+    }
+
+    paint(value) {
+      this.value = value;
+      this.setAttribute('aria-valuenow', value);
+      this.label.textContent = value + '%';
+    }
+
+    report(percent) {
+      this.target = Math.max(this.target, Math.floor(percent));
+      if (this.instant) {
+        this.paint(this.target);
+      } else if (this.frame == null && this.value < this.target) {
+        this.frame = requestAnimationFrame(this.tick);
+      }
+    }
+
+    tick = (now) => {
+      if (this.nextTick === null) this.nextTick = now + 150;
+      if (now >= this.nextTick) {
+        this.paint(this.value + 1);
+        // About 40 numbers per second, at most one per frame on slower devices.
+        this.nextTick = Math.max(this.nextTick + 25, now);
+      }
+      this.frame =
+        this.value < this.target ? requestAnimationFrame(this.tick) : null;
+      if (this.value === 100) this.finished();
+    };
+
+    async reveal() {
+      if (this.instant) {
+        this.paint(100);
+        return;
+      }
+      await new Promise((resolve) => {
+        this.finished = resolve;
+        this.report(100);
+      });
+
+      // Complete the crystal even if the download ended during its clearing stroke.
+      const rays = Array.from(this.querySelectorAll('use'));
+      await Promise.all(
+        rays.map(
+          (ray) =>
+            ray.animate(
+              [
+                { strokeDashoffset: getComputedStyle(ray).strokeDashoffset },
+                { strokeDashoffset: '0px' },
+              ],
+              { duration: 240, easing: 'ease-out', fill: 'forwards' }
+            ).finished
+        )
+      );
+
+      // Fade the artwork off the cream, then reveal the stationary village behind it.
+      const fade = (node, duration) =>
+        node.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration,
+          easing: 'ease-in-out',
+          fill: 'forwards',
+        }).finished;
+      await Promise.all([
+        fade(this.querySelector('svg'), 320),
+        fade(this.label, 320),
+      ]);
+      await fade(this, 620);
+    }
+  }
+);
+
+const form = document.querySelector('form');
 const password = form.querySelector('input');
 const submit = form.querySelector('button');
 const statusLine = document.querySelector('[role=status]');
 const loader = document.querySelector('#preloader');
-function progress(percent) {
-  if (Number(loader.getAttribute('aria-valuenow')) === percent) return;
-  loader.setAttribute('aria-valuenow', percent);
-  loader.querySelector('span').textContent = percent + '%';
-}
 
 async function downloadPreview() {
-  const response = await fetch('./preview.bin?v=4a69750f1e5fb951', {
+  const response = await fetch('./preview.bin?v=a540a69699325049', {
     credentials: 'omit',
   });
   if (!response.ok || !response.body) throw Error('Download failed');
   // The build knows the exact length even when a proxy omits Content-Length.
-  const bytes = new Uint8Array(5248577);
+  const bytes = new Uint8Array(5248420);
   const reader = response.body.getReader();
   let offset = 0;
   while (true) {
@@ -449,7 +380,7 @@ async function downloadPreview() {
     if (done) break;
     bytes.set(value, offset);
     offset += value.length;
-    progress(Math.floor((80 * offset) / bytes.length));
+    loader.report((80 * offset) / bytes.length);
   }
   if (offset !== bytes.length) throw Error('Incomplete download');
   return bytes;
@@ -466,7 +397,7 @@ async function unlock(value) {
   );
   download ??= downloadPreview();
   const bytes = await download;
-  progress(80);
+  loader.report(80);
   const key = await crypto.subtle.deriveKey(
     {
       name: 'PBKDF2',
@@ -491,7 +422,7 @@ async function start(packed) {
     .stream()
     .pipeThrough(new DecompressionStream('gzip'));
   const data = await new Response(stream).arrayBuffer();
-  progress(88);
+  loader.report(88);
   const size = new DataView(data).getUint32(0, true);
   const decoder = new TextDecoder();
   const manifest = JSON.parse(decoder.decode(new Uint8Array(data, 4, size)));
@@ -519,16 +450,17 @@ form.addEventListener('submit', async (event) => {
   submit.disabled = true;
   password.readOnly = true;
   password.removeAttribute('aria-invalid');
-  progress(0);
   loader.hidden = false;
+  loader.begin();
   form.inert = true;
   try {
     const payload = await unlock(password.value.trim());
-    progress(84);
+    loader.report(84);
     password.value = '';
     download = null;
     await start(payload);
   } catch (error) {
+    loader.stop();
     loader.hidden = true;
     form.inert = false;
     const invalid = error.name === 'OperationError';
