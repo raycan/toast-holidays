@@ -10,7 +10,7 @@
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-4oZVADeiERoY4xr0uoVlqmdT2Y+7vYcibp0aLILEJzo=' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'none'; script-src 'sha256-8bg6fynpgpAYA/lmttxI20XmzXFL/Eo9C1+Woi8Iu8I=' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>Winter preview</title>
     <link rel="icon" href="data:," />
@@ -146,22 +146,10 @@ body:not([data-ready]) .dialkit-root {
     animation: crystal-arrive 840ms ease-out both;
   }
 
-  /* A 60-unit stroke takes 480ms. Each fork starts as the tip reaches it. */
-  #preloader use {
-    stroke-dasharray: 60 60;
-    animation: frost 2s linear calc(var(--fork, 0ms) + var(--lag, 44ms)) infinite both;
-  }
-  #preloader .diagonals {
-    --lag: 0ms;
-  }
-  #preloader .inner {
-    --fork: 152ms;
-  }
-  #preloader .middle {
-    --fork: 248ms;
-  }
-  #preloader .outer {
-    --fork: 344ms;
+  #preloader line {
+    stroke-dasharray: var(--length);
+    stroke-dashoffset: clamp(0px, (var(--end) - var(--progress)) * var(--rate), var(--length));
+    transition: stroke-dashoffset 40ms linear;
   }
 
   body[data-ready] :is(nav, .dialkit-root) {
@@ -179,20 +167,6 @@ body:not([data-ready]) .dialkit-root {
   }
   to {
     transform: scale(1);
-  }
-}
-
-@keyframes frost {
-  from {
-    stroke-dashoffset: 60;
-  }
-  24%,
-  60% {
-    stroke-dashoffset: 0;
-  }
-  84%,
-  to {
-    stroke-dashoffset: -60;
   }
 }
 
@@ -233,37 +207,51 @@ body:not([data-ready]) .dialkit-root {
         fill="none"
         stroke="currentColor"
         stroke-width="2.6"
-      >
-        <defs>
-          <path id="snow-axis" d="M0 0V-60M0 0H60M0 0V60M0 0H-60" />
-          <path
-            id="snow-inner"
-            d="M0 -19L-15 -45M0 -19L15 -45M19 0L45 -15M19 0L45 15M0 19L15 45M0 19L-15 45M-19 0L-45 15M-19 0L-45 -15"
-          />
-          <path
-            id="snow-middle"
-            d="M0 -31L-11 -51M0 -31L11 -51M31 0L51 -11M31 0L51 11M0 31L11 51M0 31L-11 51M-31 0L-51 11M-31 0L-51 -11"
-          />
-          <path
-            id="snow-outer"
-            d="M0 -43L-7 -56M0 -43L7 -56M43 0L56 -7M43 0L56 7M0 43L7 56M0 43L-7 56M-43 0L-56 7M-43 0L-56 -7"
-          />
-        </defs>
-        <g>
-          <use class="axis" href="#snow-axis" />
-          <use class="inner" href="#snow-inner" />
-          <use class="middle" href="#snow-middle" />
-          <use class="outer" href="#snow-outer" />
-        </g>
-        <g class="diagonals" transform="rotate(45)">
-          <use class="axis" href="#snow-axis" />
-          <use class="inner" href="#snow-inner" />
-          <use class="middle" href="#snow-middle" />
-          <use class="outer" href="#snow-outer" />
-        </g>
-      </svg>
+      ></svg>
       <span>0%</span>
-    </snow-progress><script>// The public page starts this counter before the encrypted viewer is available.
+    </snow-progress><script>// Sample the growth schedule once per load. All times are percentage points.
+function formCrystal(svg) {
+  const element = (name) => document.createElementNS(svg.namespaceURI, name);
+  const between = (low, high) => low + Math.random() * (high - low);
+  const first = Math.floor(Math.random() * 8);
+  svg.replaceChildren();
+
+  for (let i = 0; i < 8; i++) {
+    const arm = element('g');
+    arm.setAttribute('transform', `rotate(${i * 45})`);
+    function stroke(root, x, tip, start, end) {
+      const line = element('line');
+      line.setAttribute('y1', -root);
+      line.setAttribute('x2', x);
+      line.setAttribute('y2', -tip);
+      const length = Math.hypot(x, tip - root);
+      line.style.setProperty('--length', length + 'px');
+      line.style.setProperty('--end', end);
+      line.style.setProperty('--rate', length / (end - start) + 'px');
+      arm.append(line);
+    }
+
+    const start = i === first ? -5 : between(-3, 13);
+    const end = between(62, 89);
+    stroke(0, 0, 60, start, end);
+    // A side shoot can only grow once its own stem reaches the junction.
+    for (const [root, width, tip] of [
+      [19, 15, 45],
+      [31, 11, 51],
+      [43, 7, 56],
+    ]) {
+      const arrival = start + (end - start) * (root / 60);
+      for (const side of [-1, 1]) {
+        const bud = arrival + between(1, 8);
+        const finish = bud + between(15, 27) + width * 0.8;
+        stroke(root, side * width, tip, bud, Math.min(finish, 98));
+      }
+    }
+    svg.append(arm);
+  }
+}
+
+// The public page starts this counter before the encrypted viewer is available.
 // A burst of network progress can raise the target, but never skip a painted value.
 customElements.define(
   'snow-progress',
@@ -279,11 +267,13 @@ customElements.define(
     begin() {
       this.stop();
       this.label = this.querySelector('span');
-      this.target = 0;
-      this.paint(0);
+      this.crystal = this.querySelector('svg');
+      formCrystal(this.crystal);
       this.instant =
         matchMedia('(prefers-reduced-motion: reduce)').matches ||
         new URLSearchParams(location.search).has('time');
+      this.target = 0;
+      this.paint(0);
       this.nextTick = null;
     }
 
@@ -294,6 +284,7 @@ customElements.define(
 
     paint(value) {
       this.value = value;
+      this.crystal.style.setProperty('--progress', this.instant ? 100 : value);
       this.setAttribute('aria-valuenow', value);
       this.label.textContent = value + '%';
     }
@@ -329,20 +320,8 @@ customElements.define(
         this.report(100);
       });
 
-      // Complete the crystal even if the download ended during its clearing stroke.
-      const rays = Array.from(this.querySelectorAll('use'));
-      await Promise.all(
-        rays.map(
-          (ray) =>
-            ray.animate(
-              [
-                { strokeDashoffset: getComputedStyle(ray).strokeDashoffset },
-                { strokeDashoffset: '0px' },
-              ],
-              { duration: 240, easing: 'ease-out', fill: 'forwards' }
-            ).finished
-        )
-      );
+      // Hold the fully grown crystal and 100% before the two fades.
+      await new Promise((resolve) => setTimeout(resolve, 240));
 
       // Fade the artwork off the cream, then reveal the stationary village behind it.
       const fade = (node, duration) =>
@@ -351,10 +330,7 @@ customElements.define(
           easing: 'ease-in-out',
           fill: 'forwards',
         }).finished;
-      await Promise.all([
-        fade(this.querySelector('svg'), 320),
-        fade(this.label, 320),
-      ]);
+      await Promise.all([fade(this.crystal, 320), fade(this.label, 320)]);
       await fade(this, 620);
     }
   }
