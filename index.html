@@ -10,7 +10,7 @@
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-5aWpxI9HGs8BsHiJU/wIztxGQCqVzjhqEYRVP7c7los=' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'none'; script-src 'sha256-xBZ61YuIepA+cc5A3/XidVGSH5QYM1IhyZpx5q368DE=' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>Winter preview</title>
     <link rel="icon" href="data:," />
@@ -307,7 +307,7 @@ async function unlock(value) {
     false,
     ['deriveKey']
   );
-  download ??= fetch('./preview.bin?v=c515e5243006932f', {
+  download ??= fetch('./preview.bin?v=0cb4778de91b24cc', {
     credentials: 'omit',
   }).then(async (response) => {
     if (!response.ok) throw Error('Download failed');
