@@ -10,7 +10,7 @@
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-8bg6fynpgpAYA/lmttxI20XmzXFL/Eo9C1+Woi8Iu8I=' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'none'; script-src 'sha256-ZLBZOl3sx8kZJtv5H61UfIiZzTw+SHta7Vo8Aoc4TUs=' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>Winter preview</title>
     <link rel="icon" href="data:," />
@@ -343,12 +343,12 @@ const statusLine = document.querySelector('[role=status]');
 const loader = document.querySelector('#preloader');
 
 async function downloadPreview() {
-  const response = await fetch('./preview.bin?v=a540a69699325049', {
+  const response = await fetch('./preview.bin?v=274f2fd090fecaf8', {
     credentials: 'omit',
   });
   if (!response.ok || !response.body) throw Error('Download failed');
   // The build knows the exact length even when a proxy omits Content-Length.
-  const bytes = new Uint8Array(5248420);
+  const bytes = new Uint8Array(5248495);
   const reader = response.body.getReader();
   let offset = 0;
   while (true) {
