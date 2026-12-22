@@ -10,7 +10,7 @@
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-xBZ61YuIepA+cc5A3/XidVGSH5QYM1IhyZpx5q368DE=' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'none'; script-src 'sha256-CQn35KM7JpDpqcOgFHxeEUgh6wD91uFFNruxMEWI39M=' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>Winter preview</title>
     <link rel="icon" href="data:," />
@@ -147,7 +147,95 @@
         }
       }
     </style>
-  </head>
+  <style>#preloader:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(14px, 2.4vmin, 22px);
+  color: #ef481c;
+  background: #fffaf1;
+  font:
+    600 clamp(17px, 2.4vmin, 20px)/1.2 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+#preloader svg {
+  width: min(42vmin, clamp(112px, 18vmin, 152px));
+  aspect-ratio: 1;
+}
+
+#preloader span {
+  color: #b43913;
+}
+
+body:not([data-ready]) .dialkit-root {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #preloader svg {
+    animation: crystal-arrive 840ms ease-out both;
+  }
+
+  /* A 60-unit stroke takes 480ms. Each fork starts as the tip reaches it. */
+  #preloader use {
+    stroke-dasharray: 60 60;
+    animation: frost 2s linear calc(var(--fork, 0ms) + var(--lag, 44ms)) infinite both;
+  }
+  #preloader .diagonals {
+    --lag: 0ms;
+  }
+  #preloader .inner {
+    --fork: 152ms;
+  }
+  #preloader .middle {
+    --fork: 248ms;
+  }
+  #preloader .outer {
+    --fork: 344ms;
+  }
+
+  body[data-ready] :is(nav, .dialkit-root) {
+    animation: controls-in 240ms ease-out;
+  }
+}
+
+@keyframes crystal-arrive {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes frost {
+  from {
+    stroke-dashoffset: 60;
+  }
+  24%,
+  60% {
+    stroke-dashoffset: 0;
+  }
+  84%,
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+
+@keyframes controls-in {
+  from {
+    opacity: 0;
+  }
+}
+</style></head>
   <body>
     <main>
       <svg class="sky" aria-hidden="true">
@@ -294,10 +382,79 @@
         <noscript>Enable JavaScript to open the preview.</noscript>
       </form>
     </main>
-    <script>const form = document.querySelector('form');
+    <div hidden
+      id="preloader"
+      role="progressbar"
+      aria-label="Loading winter scene"
+      aria-valuenow="0"
+    >
+      <svg
+        viewBox="-64 -64 128 128"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+      >
+        <defs>
+          <path id="snow-axis" d="M0 0V-60M0 0H60M0 0V60M0 0H-60" />
+          <path
+            id="snow-inner"
+            d="M0 -19L-15 -45M0 -19L15 -45M19 0L45 -15M19 0L45 15M0 19L15 45M0 19L-15 45M-19 0L-45 15M-19 0L-45 -15"
+          />
+          <path
+            id="snow-middle"
+            d="M0 -31L-11 -51M0 -31L11 -51M31 0L51 -11M31 0L51 11M0 31L11 51M0 31L-11 51M-31 0L-51 11M-31 0L-51 -11"
+          />
+          <path
+            id="snow-outer"
+            d="M0 -43L-7 -56M0 -43L7 -56M43 0L56 -7M43 0L56 7M0 43L7 56M0 43L-7 56M-43 0L-56 7M-43 0L-56 -7"
+          />
+        </defs>
+        <g>
+          <use class="axis" href="#snow-axis" />
+          <use class="inner" href="#snow-inner" />
+          <use class="middle" href="#snow-middle" />
+          <use class="outer" href="#snow-outer" />
+        </g>
+        <g class="diagonals" transform="rotate(45)">
+          <use class="axis" href="#snow-axis" />
+          <use class="inner" href="#snow-inner" />
+          <use class="middle" href="#snow-middle" />
+          <use class="outer" href="#snow-outer" />
+        </g>
+      </svg>
+      <span>0%</span>
+    </div><script>const form = document.querySelector('form');
 const password = form.querySelector('input');
 const submit = form.querySelector('button');
 const statusLine = document.querySelector('[role=status]');
+const loader = document.querySelector('#preloader');
+function progress(percent) {
+  if (Number(loader.getAttribute('aria-valuenow')) === percent) return;
+  loader.setAttribute('aria-valuenow', percent);
+  loader.querySelector('span').textContent = percent + '%';
+}
+
+async function downloadPreview() {
+  const response = await fetch('./preview.bin?v=4a69750f1e5fb951', {
+    credentials: 'omit',
+  });
+  if (!response.ok || !response.body) throw Error('Download failed');
+  // The build knows the exact length even when a proxy omits Content-Length.
+  const bytes = new Uint8Array(5248577);
+  const reader = response.body.getReader();
+  let offset = 0;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    bytes.set(value, offset);
+    offset += value.length;
+    progress(Math.floor((80 * offset) / bytes.length));
+  }
+  if (offset !== bytes.length) throw Error('Incomplete download');
+  return bytes;
+}
+
 let download;
 async function unlock(value) {
   const raw = await crypto.subtle.importKey(
@@ -307,13 +464,9 @@ async function unlock(value) {
     false,
     ['deriveKey']
   );
-  download ??= fetch('./preview.bin?v=0cb4778de91b24cc', {
-    credentials: 'omit',
-  }).then(async (response) => {
-    if (!response.ok) throw Error('Download failed');
-    return new Uint8Array(await response.arrayBuffer());
-  });
+  download ??= downloadPreview();
   const bytes = await download;
+  progress(80);
   const key = await crypto.subtle.deriveKey(
     {
       name: 'PBKDF2',
@@ -338,6 +491,7 @@ async function start(packed) {
     .stream()
     .pipeThrough(new DecompressionStream('gzip'));
   const data = await new Response(stream).arrayBuffer();
+  progress(88);
   const size = new DataView(data).getUint32(0, true);
   const decoder = new TextDecoder();
   const manifest = JSON.parse(decoder.decode(new Uint8Array(data, 4, size)));
@@ -354,7 +508,7 @@ async function start(packed) {
   URL.revokeObjectURL(urls.viewer);
   document.title = shell.title;
   document.querySelector('style').textContent = shell.css;
-  document.body.innerHTML = shell.body;
+  document.querySelector('main').outerHTML = shell.body;
   await viewer.default(urls);
 }
 
@@ -365,13 +519,18 @@ form.addEventListener('submit', async (event) => {
   submit.disabled = true;
   password.readOnly = true;
   password.removeAttribute('aria-invalid');
-  statusLine.textContent = 'Opening the scene…';
+  progress(0);
+  loader.hidden = false;
+  form.inert = true;
   try {
     const payload = await unlock(password.value.trim());
+    progress(84);
     password.value = '';
     download = null;
     await start(payload);
   } catch (error) {
+    loader.hidden = true;
+    form.inert = false;
     const invalid = error.name === 'OperationError';
     if (!invalid) download = null;
     submit.disabled = false;
